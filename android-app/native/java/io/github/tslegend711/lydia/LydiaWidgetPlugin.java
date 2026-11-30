@@ -512,6 +512,8 @@ public class LydiaWidgetPlugin extends Plugin {
         android.content.SharedPreferences.Editor e = getContext().getSharedPreferences(LydiaWalletListener.PREF, Context.MODE_PRIVATE).edit();
         Boolean on = call.getBoolean("on", null);
         if (on != null) e.putBoolean("on", on);
+        String cs = call.getString("cards", null);
+        if (cs != null) e.putString("cards", cs);
         Boolean nt = call.getBoolean("notify", null);
         if (nt != null) e.putBoolean("notify", nt);
         String pk = call.getString("pkgs", null);

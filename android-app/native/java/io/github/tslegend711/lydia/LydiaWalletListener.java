@@ -58,7 +58,7 @@ public class LydiaWalletListener extends NotificationListenerService {
                 for (int i = Math.max(0, q.length() - 200); i < q.length(); i++) keep.put(q.get(i));
                 p.edit().putString("queue", keep.toString()).putString("lastSig", sig).putLong("lastAt", System.currentTimeMillis()).apply();
             }
-            if (p.getBoolean("notify", true)) tell(this, title, text, big, sub, sbn.getPostTime());
+            if (p.getBoolean("notify", true)) tell(this, title, text, big, sub, sbn.getPostTime(), p.getString("cards", ""));
         } catch (Exception e) {
             // una notifica illeggibile non deve mai far cadere il servizio
         }
@@ -68,7 +68,7 @@ public class LydiaWalletListener extends NotificationListenerService {
     static final java.util.regex.Pattern CARD = java.util.regex.Pattern.compile("(?:••+|\\*{2,}|…|·{2,}|x{2,}|termina con|ending in)\\s?(\\d{4})", java.util.regex.Pattern.CASE_INSENSITIVE);
 
     /** Avvisa che Lydia ha visto un pagamento: solo se c'è un importo, mai per rimborsi o pagamenti rifiutati. */
-    static void tell(Context c, String title, String text, String big, String sub, long when) {
+    static void tell(Context c, String title, String text, String big, String sub, long when, String known) {
         try {
             String all = title + " · " + text + " · " + big + " · " + sub;
             String low = all.toLowerCase(java.util.Locale.ITALY);
@@ -85,7 +85,10 @@ public class LydiaWalletListener extends NotificationListenerService {
             String shop = title == null ? "" : AMT.matcher(title).replaceAll("").replaceAll("^[\\s·•:–-]+|[\\s·•:–-]+$", "").trim();
             if (shop.matches("(?i)(google|samsung)\\s*wallet|pagamento.*|payment.*|transazione.*|acquisto.*")) shop = "";
             java.util.regex.Matcher cm = CARD.matcher(all);
-            String card = cm.find() ? " con la carta •• " + cm.group(1) : "";
+            String digits = cm.find() ? cm.group(1) : "";
+            // solo carte salvate in Lydia (l'app manda l'elenco; "-" = nessuna carta salvata)
+            if (known != null && !known.isEmpty() && !digits.isEmpty() && !("," + known + ",").contains("," + digits + ",")) return;
+            String card = digits.isEmpty() ? "" : " con la carta •• " + digits;
             String head = amount + (shop.isEmpty() ? "" : " · " + shop);
             String body = "Lydia ha visto il pagamento" + card + ". Lo aggiunge alle spese appena apri l'app: tocca per controllarlo.";
             LydiaNotify.channel(c);
