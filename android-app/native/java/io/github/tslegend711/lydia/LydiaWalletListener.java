@@ -58,10 +58,62 @@ public class LydiaWalletListener extends NotificationListenerService {
                 for (int i = Math.max(0, q.length() - 200); i < q.length(); i++) keep.put(q.get(i));
                 p.edit().putString("queue", keep.toString()).putString("lastSig", sig).putLong("lastAt", System.currentTimeMillis()).apply();
             }
+            if (p.getBoolean("notify", true)) tell(this, title, text, big, sub, sbn.getPostTime());
         } catch (Exception e) {
             // una notifica illeggibile non deve mai far cadere il servizio
         }
     }
+
+    static final java.util.regex.Pattern AMT = java.util.regex.Pattern.compile("(?:(€|EUR|\\$|USD|£|GBP|CHF)\\s?(\\d[\\d.,]*\\d|\\d))|(?:(\\d[\\d.,]*\\d|\\d)\\s?(€|EUR|\\$|USD|£|GBP|CHF))");
+    static final java.util.regex.Pattern CARD = java.util.regex.Pattern.compile("(?:••+|\\*{2,}|…|·{2,}|x{2,}|termina con|ending in)\\s?(\\d{4})", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** Avvisa che Lydia ha visto un pagamento: solo se c'è un importo, mai per rimborsi o pagamenti rifiutati. */
+    static void tell(Context c, String title, String text, String big, String sub, long when) {
+        try {
+            String all = title + " · " + text + " · " + big + " · " + sub;
+            String low = all.toLowerCase(java.util.Locale.ITALY);
+            if (low.matches("(?s).*(rifiutat|declinat|declined|non riuscit|non è riuscit|failed|annullat|non autorizzat|insufficient|rimbors|refund|accredit).*")) return;
+            java.util.regex.Matcher m = null;
+            for (String v : new String[]{text, big, title, sub}) {
+                java.util.regex.Matcher x = AMT.matcher(v == null ? "" : v);
+                if (x.find()) { m = x; break; }
+            }
+            if (m == null) return;
+            String cur = m.group(1) != null ? m.group(1) : m.group(4);
+            String num = m.group(2) != null ? m.group(2) : m.group(3);
+            String amount = ("€".equals(cur) || "EUR".equals(cur)) ? num + " €" : num + " " + cur;
+            String shop = title == null ? "" : AMT.matcher(title).replaceAll("").replaceAll("^[\\s·•:–-]+|[\\s·•:–-]+$", "").trim();
+            if (shop.matches("(?i)(google|samsung)\\s*wallet|pagamento.*|payment.*|transazione.*|acquisto.*")) shop = "";
+            java.util.regex.Matcher cm = CARD.matcher(all);
+            String card = cm.find() ? " con la carta •• " + cm.group(1) : "";
+            String head = amount + (shop.isEmpty() ? "" : " · " + shop);
+            String body = "Lydia ha visto il pagamento" + card + ". Lo aggiunge alle spese appena apri l'app: tocca per controllarlo.";
+            LydiaNotify.channel(c);
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                android.app.NotificationManager nm = c.getSystemService(android.app.NotificationManager.class);
+                if (nm != null && nm.getNotificationChannel(CH) == null) {
+                    android.app.NotificationChannel ch = new android.app.NotificationChannel(CH, "Pagamenti visti dal Wallet", android.app.NotificationManager.IMPORTANCE_DEFAULT);
+                    ch.setDescription("Quando Lydia riconosce un pagamento fatto con Google Wallet o Samsung Wallet");
+                    nm.createNotificationChannel(ch);
+                }
+            }
+            androidx.core.app.NotificationCompat.Builder b = new androidx.core.app.NotificationCompat.Builder(c, CH)
+                .setSmallIcon(R.drawable.ic_stat_lydia)
+                .setColor(0xFFD4AF37)
+                .setContentTitle(head)
+                .setContentText(body)
+                .setStyle(new androidx.core.app.NotificationCompat.BigTextStyle().bigText(body))
+                .setWhen(when)
+                .setShowWhen(true)
+                .setAutoCancel(true)
+                .setContentIntent(LydiaWidgetProvider.link(c, "movimenti", 7000 + (int) (when % 1000)));
+            androidx.core.app.NotificationManagerCompat.from(c).notify(7000 + (int) (Math.abs(when) % 100000), b.build());
+        } catch (Exception e) {
+            // senza permesso di notifica o con testo strano: nessun avviso, la spesa resta in coda
+        }
+    }
+
+    static final String CH = "lydia_wallet";
 
     private static String str(Bundle b, String k) {
         if (b == null) return "";
