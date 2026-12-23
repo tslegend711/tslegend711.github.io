@@ -64,7 +64,7 @@ public class LydiaWalletListener extends NotificationListenerService {
         }
     }
 
-    static final java.util.regex.Pattern AMT = java.util.regex.Pattern.compile("(?:(€|EUR|\\$|USD|£|GBP|CHF)\\s?(\\d[\\d.,]*\\d|\\d))|(?:(\\d[\\d.,]*\\d|\\d)\\s?(€|EUR|\\$|USD|£|GBP|CHF))");
+    static final java.util.regex.Pattern AMT = java.util.regex.Pattern.compile("(?:(€|EUR|\\$|USD|£|GBP|CHF|₺|TRY|TL|¥|JPY|CNY|AED|SEK|NOK|DKK|PLN|CZK|HUF|AUD|CAD)\\s?(\\d[\\d.,]*\\d|\\d))|(?:(\\d[\\d.,]*\\d|\\d)\\s?(€|EUR|\\$|USD|£|GBP|CHF|₺|TRY|TL|¥|JPY|CNY|AED|SEK|NOK|DKK|PLN|CZK|HUF|AUD|CAD))");
     static final java.util.regex.Pattern CARD = java.util.regex.Pattern.compile("(?:••+|\\*{2,}|…|·{2,}|x{2,}|termina con|ending in)\\s?(\\d{4})", java.util.regex.Pattern.CASE_INSENSITIVE);
 
     /** Avvisa che Lydia ha visto un pagamento: solo se c'è un importo, mai per rimborsi o pagamenti rifiutati. */
@@ -81,7 +81,7 @@ public class LydiaWalletListener extends NotificationListenerService {
             if (m == null) return;
             String cur = m.group(1) != null ? m.group(1) : m.group(4);
             String num = m.group(2) != null ? m.group(2) : m.group(3);
-            String amount = ("€".equals(cur) || "EUR".equals(cur)) ? num + " €" : num + " " + cur;
+            String amount = ("€".equals(cur) || "EUR".equals(cur)) ? num + " €" : num + " " + ("₺".equals(cur) || "TL".equals(cur) ? "TRY" : cur);
             String shop = title == null ? "" : AMT.matcher(title).replaceAll("").replaceAll("^[\\s·•:–-]+|[\\s·•:–-]+$", "").trim();
             if (shop.matches("(?i)(google|samsung)\\s*wallet|pagamento.*|payment.*|transazione.*|acquisto.*")) shop = "";
             java.util.regex.Matcher cm = CARD.matcher(all);
