@@ -13,13 +13,13 @@
     android:paddingEnd="14dp"
     android:paddingTop="10dp"
     android:paddingBottom="10dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-5dp" android:layout_marginBottom="-3dp" android:layout_marginEnd="-7dp" android:orientation="horizontal" android:gravity="center_vertical">
         <ImageView android:layout_width="26dp" android:layout_height="26dp" android:layout_marginEnd="8dp" android:src="@mipmap/ic_launcher_round" android:contentDescription="Lydia" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Watchlist" android:textColor="@color/lydia_w_text" android:textSize="15sp" android:fontFamily="sans-serif-medium" />
         <TextView android:id="@+id/wl_upd" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/lydia_w_muted" android:textSize="11.5sp" android:maxLines="1" />
-        <ImageView android:id="@+id/wl_ref" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginStart="8dp" android:background="@drawable/lydia_eye_bg" android:padding="7dp" android:src="@drawable/lydia_ic_refresh" android:contentDescription="Aggiorna i prezzi" />
+        <ImageView android:id="@+id/wl_ref" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="1dp" android:background="@drawable/lydia_btn_hit7" android:padding="14dp" android:src="@drawable/lydia_ic_refresh" android:contentDescription="Aggiorna i prezzi" />
     </LinearLayout>
-    <TextView android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="6dp" android:background="@color/lydia_w_line" />
+    <TextView android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="3dp" android:background="@color/lydia_w_line" />
     <TextView android:id="@+id/wl_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Aggiungi un titolo alla watchlist in Patrimonio" android:textColor="@color/lydia_w_muted" android:textSize="13sp" android:visibility="gone" />
     <LinearLayout android:id="@+id/wl_r1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
